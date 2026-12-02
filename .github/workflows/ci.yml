@@ -102,6 +102,7 @@ jobs:
             nginx:alpine nginx -t
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
+        if: github.actor != 'dependabot[bot]'
         with:
           files: coverage.xml
           token: ${{ secrets.CODECOV_TOKEN }}
