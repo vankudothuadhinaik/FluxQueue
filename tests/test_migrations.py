@@ -114,3 +114,40 @@ def test_tenant_migration_preserves_existing_jobs_and_scopes_idempotency():
         assert "uq_jobs_queue_idempotency" in constraints_after_downgrade
         assert connection.execute(select(jobs.c.id)).scalar_one() == "legacy-job"
     engine.dispose()
+
+
+def test_durable_metrics_migration_creates_sharded_table():
+    engine = create_engine("sqlite://")
+    with engine.begin() as connection:
+        context = MigrationContext.configure(connection)
+        migration_path = (
+            Path(__file__).resolve().parents[1]
+            / "migrations"
+            / "versions"
+            / "0003_durable_queue_metrics.py"
+        )
+        spec = importlib.util.spec_from_file_location("metrics_migration", migration_path)
+        assert spec is not None and spec.loader is not None
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        with Operations.context(context):
+            migration.upgrade()
+
+        assert "queue_metrics" in inspect(connection).get_table_names()
+        columns = {column["name"] for column in inspect(connection).get_columns("queue_metrics")}
+        assert columns == {
+            "shard_id",
+            "jobs_enqueued",
+            "jobs_completed",
+            "jobs_failed",
+            "jobs_retried",
+            "jobs_dead",
+            "processing_count",
+            "processing_seconds_sum",
+        }
+        assert connection.execute(text("SELECT COUNT(*) FROM queue_metrics")).scalar_one() == 0
+
+        with Operations.context(context):
+            migration.downgrade()
+        assert "queue_metrics" not in inspect(connection).get_table_names()
+    engine.dispose()

@@ -111,6 +111,8 @@ def enqueue(
     )
     session.add(job)
     try:
+        session.flush()
+        increment(session, "jobs_enqueued", shard_key=job.id)
         session.commit()
     except IntegrityError as exc:
         session.rollback()
@@ -126,7 +128,6 @@ def enqueue(
                 return existing
         raise HTTPException(status_code=409, detail="Conflicting idempotency key") from exc
     session.refresh(job)
-    increment("jobs_enqueued")
     return job
 
 
