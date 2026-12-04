@@ -155,6 +155,21 @@ def complete_job(
     return True
 
 
+def _record_failure_metrics(
+    session: Session,
+    job_id: str,
+    state: str,
+    processing_seconds: float,
+) -> None:
+    increment(session, "jobs_failed", shard_key=job_id)
+    increment(
+        session,
+        "jobs_dead" if state == JobStatus.DEAD.value else "jobs_retried",
+        shard_key=job_id,
+    )
+    observe_processing(session, processing_seconds, shard_key=job_id)
+
+
 def fail_job(
     session: Session,
     job_id: str,
@@ -223,13 +238,7 @@ def fail_job(
     if result.rowcount != 1:
         session.rollback()
         return None
-    increment(session, "jobs_failed", shard_key=job_id)
-    increment(
-        session,
-        "jobs_dead" if state == JobStatus.DEAD.value else "jobs_retried",
-        shard_key=job_id,
-    )
-    observe_processing(session, processing_seconds, shard_key=job_id)
+    _record_failure_metrics(session, job_id, state, processing_seconds)
     session.commit()
     return state
 
