@@ -23,7 +23,7 @@ Local Docker-first staging evidence (2026-10-30): the isolated `fluxqueue-stagin
 - [ ] Define and test secret rotation and revocation without logging credentials.
 - [ ] Test database outage, worker termination during a handler, lease expiry, retry exhaustion, and recovery after restart.
 - [ ] Verify every external side-effecting handler is idempotent; execution is at-least-once, not exactly-once.
-- [ ] Export `/metrics` to a private monitoring system and add structured aggregation for database failures and lease-expiry alerts; FluxQueue supplies low-cardinality queue, outcome, age, and processing-duration metrics but does not install an alert provider.
+- [ ] Export `/metrics` to a private monitoring system and add structured aggregation for database failures and lease-expiry alerts; FluxQueue supplies low-cardinality queue, outcome, age, and processing-duration metrics with database-persisted counters, but does not install an alert provider.
 - [ ] Add alert thresholds, an on-call owner, backup restoration procedure, and a rollback procedure.
 - [ ] Run `scripts/benchmark_api.py` against a controlled environment, then run a separate end-to-end load/soak test; record throughput, latency percentiles, worker concurrency, and database utilization.
 - [ ] Review dependency/security scan results and resolve or explicitly accept findings.

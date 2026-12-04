@@ -57,8 +57,9 @@ available for mutual TLS and must be provisioned as protected files, not committ
   logging job payloads or API keys.
 - `/metrics` exposes fixed, low-cardinality counters for enqueued/completed/failed/retried/dead
   jobs, current jobs by state, oldest queued-job age, and aggregate processing duration. Keep it
-  on a private monitoring network; no Prometheus server or alert provider is installed by this
-  repository.
+  on a private monitoring network. Outcome counters are persisted in 64 job-keyed database
+  shards in the same transactions as job changes, so API and worker processes share counts and
+  restarts do not reset them. No Prometheus server or alert provider is installed by this repo.
 - Check queue counts and oldest queued-job age before increasing worker replicas. Review dead jobs,
   retry rates, handler duration, lease expiry, and database connection saturation.
 - Execution is at-least-once. For external side effects, use downstream idempotency keys and a

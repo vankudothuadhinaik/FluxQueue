@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from uuid import uuid4
 
-from sqlalchemy import DateTime, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, Float, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import JSON
 
@@ -68,3 +68,18 @@ class Job(Base):
         DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
     )
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class QueueMetrics(Base):
+    """Sharded durable aggregate metrics shared by API and worker processes."""
+
+    __tablename__ = "queue_metrics"
+
+    shard_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    jobs_enqueued: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    jobs_completed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    jobs_failed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    jobs_retried: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    jobs_dead: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    processing_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    processing_seconds_sum: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
