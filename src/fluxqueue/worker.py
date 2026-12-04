@@ -284,6 +284,41 @@ def _heartbeat(job_id: str, token: str, stop: Event, lease_seconds: int) -> None
             logger.warning("Lease heartbeat failed for job %s; retrying", job_id)
 
 
+def _invoke_handler(handler: Any, payload: dict[str, Any]) -> tuple[bool, Any]:
+    """Run a handler and capture its result for the waiting worker thread."""
+    try:
+        return True, handler(payload)
+    except Exception as exc:
+        return False, exc
+
+
+def _execute_handler(
+    handler: Any,
+    payload: dict[str, Any],
+    job_id: str,
+    timeout_seconds: float,
+) -> tuple[bool, Any, float]:
+    """Run one handler with a deadline; its thread releases the execution slot."""
+    outcome: queue.Queue[tuple[bool, Any]] = queue.Queue(maxsize=1)
+    started = time.monotonic()
+
+    def target() -> None:
+        try:
+            outcome.put(_invoke_handler(handler, payload))
+        finally:
+            # A timed-out thread retains its slot until it actually exits.
+            _HANDLER_EXECUTION_SLOTS.release()
+
+    execution = Thread(target=target, name=f"fluxqueue-handler-{job_id}", daemon=True)
+    try:
+        execution.start()
+    except Exception:
+        _HANDLER_EXECUTION_SLOTS.release()
+        raise
+    succeeded, value = outcome.get(timeout=timeout_seconds)
+    return succeeded, value, max(0.0, time.monotonic() - started)
+
+
 def run_once(
     *,
     worker_id: str,
@@ -326,26 +361,11 @@ def run_once(
         heartbeat.start()
         heartbeat_started = True
         handler_started = time.monotonic()
-        outcome: queue.Queue[tuple[bool, Any]] = queue.Queue(maxsize=1)
-
-        def execute_handler() -> None:
-            try:
-                outcome.put((True, handler(job["payload"])))
-            except Exception as exc:
-                outcome.put((False, exc))
-            finally:
-                # A timed-out thread retains its slot until it actually exits.
-                _HANDLER_EXECUTION_SLOTS.release()
-
-        execution = Thread(
-            target=execute_handler,
-            name=f"fluxqueue-handler-{job['id']}",
-            daemon=True,
-        )
-        execution.start()
         slot_transferred = True
         try:
-            succeeded, value = outcome.get(timeout=handler_timeout_seconds)
+            succeeded, value, processing_seconds = _execute_handler(
+                handler, job["payload"], job["id"], handler_timeout_seconds
+            )
         except queue.Empty:
             # Do not acknowledge or retry while the handler may still be running.
             # Stop renewing the lease so another worker can reclaim it after expiry.
@@ -365,7 +385,7 @@ def run_once(
                 job["id"],
                 job["lease_token"],
                 value,
-                processing_seconds=max(0.0, time.monotonic() - handler_started),
+                processing_seconds=processing_seconds,
             )
         if completed:
             logger.info("Job %s completed successfully", job["id"])
