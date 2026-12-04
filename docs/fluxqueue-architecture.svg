@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">FluxQueue architecture</title>
+  <desc id="desc">Tenant API writes jobs and durable metrics to PostgreSQL. Workers claim jobs with expiring leases, execute registered handlers, and persist fenced outcomes and metrics. Monitoring reads aggregate metrics.</desc>
+  <defs>
+    <style>
+      .bg{fill:#0b1220}.card{fill:#111c2e;stroke:#385272;stroke-width:2}.title{fill:#f4f8ff;font:700 18px system-ui,sans-serif}.body{fill:#c2d1e4;font:14px system-ui,sans-serif}.label{fill:#78c5ff;font:700 13px system-ui,sans-serif}.line{stroke:#76b9ff;stroke-width:3;fill:none;marker-end:url(#arrow)}.note{fill:#93a8c1;font:12px system-ui,sans-serif}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#76b9ff"/></marker>
+  </defs>
+  <rect class="bg" width="1200" height="360" rx="18"/>
+  <text x="36" y="42" class="label">DURABLE JOB FLOW</text>
+  <rect class="card" x="36" y="82" width="250" height="180" rx="14"/>
+  <text class="title" x="60" y="120">Tenant API</text>
+  <text class="body" x="60" y="155"><tspan x="60">API-key scoped tenants</tspan><tspan x="60" dy="25">Idempotent enqueue</tspan><tspan x="60" dy="25">Quota and state checks</tspan><tspan x="60" dy="25">REST API + Python SDK</tspan></text>
+  <rect class="card" x="386" y="82" width="270" height="180" rx="14"/>
+  <text class="title" x="410" y="120">PostgreSQL</text>
+  <text class="body" x="410" y="155"><tspan x="410">Jobs and tenant indexes</tspan><tspan x="410" dy="25">Expiring lease + fencing token</tspan><tspan x="410" dy="25">Durable, sharded counters</tspan><tspan x="410" dy="25">Retry and dead-letter state</tspan></text>
+  <rect class="card" x="756" y="82" width="250" height="180" rx="14"/>
+  <text class="title" x="780" y="120">Worker pool</text>
+  <text class="body" x="780" y="155"><tspan x="780">Lease and heartbeat</tspan><tspan x="780" dy="25">Bounded handler waiting</tspan><tspan x="780" dy="25">Retry with backoff</tspan><tspan x="780" dy="25">Stale writes are fenced</tspan></text>
+  <rect class="card" x="1036" y="112" width="130" height="120" rx="14"/>
+  <text class="title" x="1055" y="150">Metrics</text>
+  <text class="body" x="1055" y="180"><tspan x="1055">Private</tspan><tspan x="1055" dy="23">scraper</tspan></text>
+  <path class="line" d="M286 172 H376"/><path class="line" d="M656 172 H746"/><path class="line" d="M1006 172 H1026"/>
+  <text class="note" x="36" y="318">Delivery is at least once: handlers must make external side effects idempotent. Use PostgreSQL for multi-worker deployments.</text>
+</svg>
