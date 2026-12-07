@@ -171,6 +171,8 @@ python scripts/benchmark_api.py --base-url http://127.0.0.1:8000 --requests 100 
 
 It reports request throughput, mean/p50/p95/p99 response latency, and HTTP status counts. It measures enqueue API latency only, not end-to-end job completion. Use a disposable environment and keep request volume below the configured active-job quota; do not run against production without an approved test window.
 
+A local SQLite enqueue contention check and its reproducible limitations are recorded in [the 2026-12-07 report](docs/benchmark-results/2026-12-07-local-sqlite-enqueue.md). It is development-mode evidence only; use PostgreSQL for multi-replica and production-like concurrency claims.
+
 ## Reliability boundaries
 
 The `0002_tenant_isolation` migration assigns existing jobs to the `default` tenant, adds tenant-scoped idempotency uniqueness, and indexes tenant queue queries. The worker uses lease tokens to fence stale completion/failure writes and renews leases while a handler runs. Handler waiting is bounded to 30 seconds by default, with at most eight active handler threads per worker process. A timed-out handler thread cannot be force-cancelled safely: its heartbeat stops, its lease expires for recovery, and its execution slot remains occupied until the thread exits. A timed-out handler may therefore continue running after another worker reclaims the job. Execution is at-least-once: external side effects must be idempotent. SQLite is useful for local development; use PostgreSQL for multi-worker deployments and concurrency behavior.
