@@ -93,3 +93,22 @@ def test_postgres_connection_args_preserve_configured_tls(monkeypatch):
         "sslcert": "/tmp/client.crt",
         "sslkey": "/tmp/client.key",
     }
+
+
+def test_postgres_connection_args_omit_unconfigured_tls(monkeypatch):
+    from types import SimpleNamespace
+
+    import fluxqueue.db as db
+
+    monkeypatch.setattr(
+        db,
+        "settings",
+        SimpleNamespace(
+            database_sslmode="",
+            database_sslrootcert="",
+            database_sslcert="",
+            database_sslkey="",
+        ),
+    )
+
+    assert db._connection_args("postgresql+psycopg://localhost/fluxqueue") == {}
