@@ -69,3 +69,27 @@ def test_sqlite_engine_configures_a_busy_timeout():
         engine.dispose()
 
     assert busy_timeout_ms == SQLITE_BUSY_TIMEOUT_SECONDS * 1000
+
+
+def test_postgres_connection_args_preserve_configured_tls(monkeypatch):
+    from types import SimpleNamespace
+
+    import fluxqueue.db as db
+
+    monkeypatch.setattr(
+        db,
+        "settings",
+        SimpleNamespace(
+            database_sslmode="verify-full",
+            database_sslrootcert="/tmp/root.crt",
+            database_sslcert="/tmp/client.crt",
+            database_sslkey="/tmp/client.key",
+        ),
+    )
+
+    assert db._connection_args("postgresql+psycopg://localhost/fluxqueue") == {
+        "sslmode": "verify-full",
+        "sslrootcert": "/tmp/root.crt",
+        "sslcert": "/tmp/client.crt",
+        "sslkey": "/tmp/client.key",
+    }
