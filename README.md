@@ -1,11 +1,13 @@
 # FluxQueue
 
+![FluxQueue architecture](docs/fluxqueue-architecture.svg)
+
+FluxQueue is a durable, tenant-scoped job queue built around PostgreSQL leases, fenced workers, bounded retries, and at-least-once execution. See the [architecture notes](docs/architecture.md) for the state model and failure boundaries.
+
 [![CI](https://github.com/vankudothuadhinaik/FluxQueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vankudothuadhinaik/FluxQueue/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A durable job-processing platform built with FastAPI, SQLAlchemy, and PostgreSQL.
-
-> **Current status (2026-10-30):** The free-tier demo deployment is live at [fluxqueue-api.onrender.com](https://fluxqueue-api.onrender.com), backed by a dedicated Neon PostgreSQL project in Singapore. CI checks and the manual deployment smoke test have been reported green; the smoke workflow exercises API liveness/readiness and an authenticated echo job through worker completion. The API container can also run the worker alongside the API via `RUN_WORKER=true`. Free-tier services may sleep and have usage limits; this is a demo deployment, not a production availability guarantee. Doppler integration PR #17 was merged on 2026-10-29.
+> **Verification (2026-12-05):** Default-branch commit `6926788` passed [CI run 47393385432](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/47393385432) after PR #32 added database-backed queue metrics. The free-tier demo at [fluxqueue-api.onrender.com](https://fluxqueue-api.onrender.com) was last reported live on 2026-10-30; it may sleep and has usage limits, so it is not a production availability guarantee. Doppler integration PR #17 was merged on 2026-10-29.
 
 ## Current capabilities
 
@@ -183,7 +185,7 @@ Codecov upload activates when the repository Actions secret `CODECOV_TOKEN` is c
 
 ## CI status and latest verification
 
-The recorded CI verification for the Doppler integration PR #17 is [40943705556](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/40943705556), for commit `5c8c4b4` on `feat/doppler-integration`; all four jobs passed before the PR was merged on 2026-10-29. The merged branch includes a manually triggered deployment smoke workflow at [deployment-smoke.yml](.github/workflows/deployment-smoke.yml). Treat this as historical verification, not the latest main-branch CI run:
+The Doppler integration PR #17 was merged on 2026-10-29. Its original verification is [run 40943705556](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/40943705556), which is historical evidence. The most recent successful CI run on the default branch at this README update is [run 47393385432](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/47393385432) for commit `6926788`; it passed after PR #32 added database-backed queue metrics. The merged branch includes a manually triggered deployment smoke workflow at [deployment-smoke.yml](.github/workflows/deployment-smoke.yml). CI is evidence for automated checks, not a production-readiness certification:
 
 - `test`: compilation, migration checks, Ruff, unit/API tests, Compose and Doppler wiring validation, Docker build, non-root check, container smoke test, and Codecov upload. The workflow also syntax-checks the example Nginx configuration with a temporary self-signed certificate; this does not verify a real certificate, public TLS, or live proxy routing.
 - `postgres-integration`: PostgreSQL migration, locking, and lease-fencing checks.
@@ -205,7 +207,7 @@ The Docker-first local staging run and its detailed checks are recorded above an
 - Run controlled load and soak tests; record throughput, latency percentiles, worker concurrency, and database utilization.
 - Implement and test API-key rotation/revocation workflow; self-service key management is not implemented.
 
-Track evidence in [deployment readiness](docs/deployment-readiness.md). A free-tier demo deployment is provisioned on Render with a dedicated Neon PostgreSQL project; the smoke test is reported green, but the deployment is not production staging. Free-tier sleep/usage limits and the remaining deployment-owner gates above still apply. PR #17 remains open and unmerged.
+Track evidence in [deployment readiness](docs/deployment-readiness.md). A free-tier demo deployment is provisioned on Render with a dedicated Neon PostgreSQL project; the smoke test is reported green, but the deployment is not production staging. Free-tier sleep/usage limits and the remaining deployment-owner gates above still apply. PR #17 is merged; deployment-owner gates remain open.
   
 ## License
 
