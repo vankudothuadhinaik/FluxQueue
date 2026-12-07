@@ -54,3 +54,18 @@ def test_configuration_errors_do_not_echo_secret_values():
         Settings(api_keys={secret: ""})
 
     assert secret not in str(error.value)
+
+
+def test_sqlite_engine_configures_a_busy_timeout():
+    from sqlalchemy import create_engine
+
+    from fluxqueue.db import SQLITE_BUSY_TIMEOUT_SECONDS, _connection_args
+
+    engine = create_engine("sqlite://", connect_args=_connection_args("sqlite://"))
+    try:
+        with engine.connect() as connection:
+            busy_timeout_ms = connection.exec_driver_sql("PRAGMA busy_timeout").scalar_one()
+    finally:
+        engine.dispose()
+
+    assert busy_timeout_ms == SQLITE_BUSY_TIMEOUT_SECONDS * 1000
