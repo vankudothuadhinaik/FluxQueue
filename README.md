@@ -164,8 +164,8 @@ Do not point these integration tests at a database containing data you need to k
 
 Run the included enqueue benchmark against a local or controlled deployment you own:
 
-```bash
-# PowerShell: $env:FLUXQUEUE_API_KEY = "your-test-key"
+```powershell
+$env:FLUXQUEUE_API_KEY = "your-test-key"
 python scripts/benchmark_api.py --base-url http://127.0.0.1:8000 --requests 100 --concurrency 10
 ```
 
