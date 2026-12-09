@@ -7,7 +7,7 @@ FluxQueue is a durable, tenant-scoped job queue built around PostgreSQL leases, 
 [![CI](https://github.com/vankudothuadhinaik/FluxQueue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vankudothuadhinaik/FluxQueue/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Verification (2026-12-05):** Default-branch commit `6926788` passed [CI run 47393385432](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/47393385432) after PR #32 added database-backed queue metrics. The free-tier demo at [fluxqueue-api.onrender.com](https://fluxqueue-api.onrender.com) was last reported live on 2026-10-30; it may sleep and has usage limits, so it is not a production availability guarantee. Doppler integration PR #17 was merged on 2026-10-29.
+> **Latest recorded verification (2026-12-09):** [Default-branch CI run 48363185407](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/48363185407) succeeded. The free-tier demo at [fluxqueue-api.onrender.com](https://fluxqueue-api.onrender.com) was last reported live on 2026-10-30; it may sleep and has usage limits, so it is not a production availability guarantee. Doppler integration PR #17 was merged on 2026-10-29.
 
 ## Current capabilities
 
@@ -187,7 +187,7 @@ Codecov upload activates when the repository Actions secret `CODECOV_TOKEN` is c
 
 ## CI status and latest verification
 
-The Doppler integration PR #17 was merged on 2026-10-29. Its original verification is [run 40943705556](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/40943705556), which is historical evidence. The most recent successful CI run on the default branch at this README update is [run 47393385432](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/47393385432) for commit `6926788`; it passed after PR #32 added database-backed queue metrics. The merged branch includes a manually triggered deployment smoke workflow at [deployment-smoke.yml](.github/workflows/deployment-smoke.yml). CI is evidence for automated checks, not a production-readiness certification:
+The Doppler integration PR #17 was merged on 2026-10-29. Its original verification is [run 40943705556](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/40943705556), which is historical evidence. The most recent successful CI run on the default branch at this README update is [run 48363185407](https://github.com/vankudothuadhinaik/FluxQueue/actions/runs/48363185407) for commit `eda1133`; it passed after PR #32 added database-backed queue metrics. The merged branch includes a manually triggered deployment smoke workflow at [deployment-smoke.yml](.github/workflows/deployment-smoke.yml). CI is evidence for automated checks, not a production-readiness certification:
 
 - `test`: compilation, migration checks, Ruff, unit/API tests, Compose and Doppler wiring validation, Docker build, non-root check, container smoke test, and Codecov upload. The workflow also syntax-checks the example Nginx configuration with a temporary self-signed certificate; this does not verify a real certificate, public TLS, or live proxy routing.
 - `postgres-integration`: PostgreSQL migration, locking, and lease-fencing checks.
