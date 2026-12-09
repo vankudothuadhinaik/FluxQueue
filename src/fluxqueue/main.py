@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI, Header, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import func, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.requests import Request
@@ -55,9 +56,15 @@ def live() -> dict[str, str]:
     return {"status": "alive"}
 
 
-@app.get("/health/ready", tags=["health"])
-def ready(session: Session = Depends(get_session)) -> dict[str, str]:
-    session.execute(text("SELECT 1"))
+@app.get("/health/ready", tags=["health"], response_model=None)
+def ready(session: Session = Depends(get_session)) -> dict[str, str] | JSONResponse:
+    try:
+        session.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "not ready", "database": "unavailable"},
+        )
     return {"status": "ready", "database": "reachable"}
 
 
