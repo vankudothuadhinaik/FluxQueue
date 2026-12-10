@@ -5,10 +5,21 @@ build-backend = "hatchling.build"
 [project]
 name = "fluxqueue"
 version = "0.1.0"
-description = "A durable, observable job processing platform"
+description = "Durable, multi-tenant job queue on PostgreSQL with leased workers, fencing, retries and idempotency"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
+authors = [{ name = "Vankudothu Adhi Naik" }]
+keywords = ["job-queue", "postgresql", "background-jobs", "fastapi", "distributed-systems", "multi-tenant"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: FastAPI",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: System :: Distributed Computing",
+]
 dependencies = [
   "fastapi>=0.162.0,<1",
   "opentelemetry-api>=1.44,<1.46",
@@ -18,6 +29,12 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
   "pydantic-settings>=2.16.3,<3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/vankudothuadhinaik/FluxQueue"
+Documentation = "https://github.com/vankudothuadhinaik/FluxQueue/tree/main/docs"
+Issues = "https://github.com/vankudothuadhinaik/FluxQueue/issues"
+Changelog = "https://github.com/vankudothuadhinaik/FluxQueue/blob/main/CHANGELOG.md"
 
 [project.scripts]
 fluxqueue = "fluxqueue.cli:main"

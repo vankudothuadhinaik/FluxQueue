@@ -112,3 +112,8 @@ Copilot and Codex are development assistants, not runtime dependencies. Keep the
 - Doppler: a previously reported authenticated local CLI check confirmed project `fluxqueue`, config `dev`, and secret injection; CI validates service wiring without requiring a Doppler token. This is historical local evidence, not a fresh CLI run during the documentation closeout.
 - CodeScene: the PR integration check and review passed on the closeout changes ([CodeScene check](https://github.com/vankudothuadhinaik/FluxQueue/runs/123662321543), [analysis result](https://codescene.io/projects/87037/delta/results/8195097)).
 - Render/other deployment: no FluxQueue staging or production service was created. A deployment still requires an explicit environment, dedicated database, and cost decision.
+
+
+## Integration notes
+
+Codecov upload activates when the repository Actions secret `CODECOV_TOKEN` is configured. A successful upload does not prove an exposed credential was revoked; confirm rotation and revocation in Codecov/GitHub settings. Doppler tokens must be supplied through a secret manager, never committed. CodeScene must be configured through its service UI. Documentation alone does not prove an integration is active.
