@@ -5,6 +5,21 @@ from urllib.parse import quote
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_POSTGRES_SCHEMES = ("postgres://", "postgresql://")
+
+
+def normalize_database_url(url: str) -> str:
+    """Select the installed psycopg 3 driver for bare PostgreSQL URLs.
+
+    Managed providers such as Render, Neon and Heroku hand out ``postgres://`` or
+    ``postgresql://`` connection strings. SQLAlchemy maps those to psycopg2, which
+    FluxQueue does not install, so the engine would fail at startup.
+    """
+    for scheme in _POSTGRES_SCHEMES:
+        if url.startswith(scheme):
+            return "postgresql+psycopg://" + url[len(scheme) :]
+    return url
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -47,6 +62,7 @@ class Settings(BaseSettings):
                 )
             else:
                 self.database_url = "sqlite:///./fluxqueue.db"
+        self.database_url = normalize_database_url(self.database_url)
         return self
 
     @model_validator(mode="after")

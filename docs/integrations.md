@@ -111,7 +111,7 @@ Copilot and Codex are development assistants, not runtime dependencies. Keep the
 - Codecov: coverage upload passed in the test job on the same run after the owner rotated the repository upload token and updated the Actions secret. Confirm revocation of any previously exposed token in provider settings; a successful replacement upload alone does not prove revocation.
 - Doppler: a previously reported authenticated local CLI check confirmed project `fluxqueue`, config `dev`, and secret injection; CI validates service wiring without requiring a Doppler token. This is historical local evidence, not a fresh CLI run during the documentation closeout.
 - CodeScene: the PR integration check and review passed on the closeout changes ([CodeScene check](https://github.com/vankudothuadhinaik/FluxQueue/runs/123662321543), [analysis result](https://codescene.io/projects/87037/delta/results/8195097)).
-- Render/other deployment: no FluxQueue staging or production service was created. A deployment still requires an explicit environment, dedicated database, and cost decision.
+- Render: a free public demo is defined in [render.yaml](../render.yaml); see [public demo on Render](deployment-render.md). No staging or production service exists; that still requires an explicit environment, dedicated database, and cost decision.
 
 
 ## Integration notes
