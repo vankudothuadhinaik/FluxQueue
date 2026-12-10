@@ -112,3 +112,18 @@ def test_postgres_connection_args_omit_unconfigured_tls(monkeypatch):
     )
 
     assert db._connection_args("postgresql+psycopg://localhost/fluxqueue") == {}
+
+
+def test_managed_provider_postgres_urls_use_the_installed_psycopg_driver():
+    for given in (
+        "postgres://user:secret@host.example:5432/fluxqueue",
+        "postgresql://user:secret@host.example:5432/fluxqueue",
+    ):
+        configured = Settings(database_url=given)
+        assert configured.database_url == (
+            "postgresql+psycopg://user:secret@host.example:5432/fluxqueue"
+        ), given
+
+    explicit = "postgresql+psycopg://user:secret@host.example/fluxqueue"
+    assert Settings(database_url=explicit).database_url == explicit
+    assert Settings(database_url="sqlite:///./x.db").database_url == "sqlite:///./x.db"
