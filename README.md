@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB.svg)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791.svg)
+[![Live demo](https://img.shields.io/badge/live%20demo-Render-46E3B7.svg)](https://fluxqueue-demo.onrender.com/docs)
 
 ![FluxQueue architecture](docs/fluxqueue-architecture.svg)
 
@@ -19,6 +20,33 @@ Background jobs fail in messy ways: workers crash mid-task, leases expire while 
 - **Operable:** `/health/live`, `/health/ready`, `/metrics` with counters shared across API and worker processes, payload-free lifecycle logs.
 - **Hardened delivery:** non-root container, security headers, Alembic migrations, CodeQL, dependency audit and PostgreSQL concurrency tests in CI.
 - **Client tools:** dependency-free Python SDK and CLI.
+
+## Live demo
+
+Try the running API, no install needed: **https://fluxqueue-demo.onrender.com/docs**
+
+The demo runs on Render's free plan, so it sleeps after 15 minutes without traffic and the first request can take about a minute to wake it. It uses a shared public tenant limited to 50 active jobs; please don't send anything sensitive. The shared demo key is:
+
+```text
+fq_demo_WPua6ZtsWpP26ShAcxsr6tf0X1P0uZGU
+```
+
+In the interactive docs, open `POST /api/v1/jobs`, click **Try it out**, enter `Bearer fq_demo_WPua6ZtsWpP26ShAcxsr6tf0X1P0uZGU` in the `authorization` field and use this body:
+
+```json
+{"task_type": "uppercase", "payload": {"text": "hello"}}
+```
+
+Then call `GET /api/v1/jobs/{job_id}` with the returned `id`. A moment later the status is `succeeded` with `{"text": "HELLO"}`. Or from a terminal:
+
+```bash
+curl -X POST https://fluxqueue-demo.onrender.com/api/v1/jobs \
+  -H 'authorization: Bearer fq_demo_WPua6ZtsWpP26ShAcxsr6tf0X1P0uZGU' \
+  -H 'content-type: application/json' \
+  -d '{"task_type":"uppercase","payload":{"text":"hello"}}'
+```
+
+The free database is recreated every 30 days, so demo jobs are not kept. See [public demo on Render](docs/deployment-render.md).
 
 ## Quick start
 
