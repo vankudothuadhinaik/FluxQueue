@@ -64,5 +64,5 @@ The Docker-first local staging run and its detailed checks are recorded in [deve
 - Run controlled load and soak tests; record throughput, latency percentiles, worker concurrency, and database utilization.
 - Implement and test API-key rotation/revocation workflow; self-service key management is not implemented.
 
-Track evidence in [deployment readiness](deployment-readiness.md). A free-tier demo deployment is provisioned on Render with a dedicated Neon PostgreSQL project; the smoke test is reported green, but the deployment is not production staging. Free-tier sleep/usage limits and the remaining deployment-owner gates above still apply. PR #17 is merged; deployment-owner gates remain open.
+Track evidence in this document. As of 2026-12-10 the owner's Render workspace has no FluxQueue service, so earlier notes describing a provisioned free-tier Render demo with a Neon database are out of date. Any future demo deployment is not production staging, and the deployment-owner gates above still apply.
   
